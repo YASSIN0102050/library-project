@@ -1,0 +1,83 @@
+======================================================================
+PART 1: BUSINESS QUESTIONS, SQL QUERIES & RESULTS
+======================================================================
+
+1. How much is each member borrowing?
+- Business Goal: Evaluate member engagement and identify inactive members who haven't borrowed anything.
+- SQL Query:
+  SELECT m.member_id, m.first_name, m.last_name, COUNT(c.checkout_id) AS checkout_count FROM members m LEFT JOIN checkouts c ON m.member_id = c.member_id GROUP BY m.member_id ORDER BY checkout_count DESC;
+- Results Preview (Top 10):
+ member_id first_name last_name  checkout_count
+      1034        Aya     Wahba              25
+      1044     Sherif     Saleh              21
+      1008       Ziad     Saleh              19
+      1010       Nour     Nabil              18
+      1027    Mostafa     Fouad              18
+      1018      Ahmed    Shafik              17
+      1024    Youssef    Hegazy              17
+      1065       Adam     Fahmy              17
+      1030       Reem     Osman              16
+      1047       Sara    Rashad              16
+
+2. Which books match a chosen author pattern?
+- Business Goal: Quickly search the library catalog for specific authors (e.g., matching "Sara") to create customized reading lists.
+- SQL Query:
+  SELECT book_id, title, author FROM books WHERE author LIKE '%Sara%';
+- Results:
+ book_id                  title       author
+     529 Riddles of the Red Sea Sara Tantawy
+     530      The Sandstone Key Sara Tantawy
+
+3. What are the most popular books?
+- Business Goal: Identify the top 5 most-borrowed titles to guide library staff in purchasing extra copies.
+- SQL Query:
+  SELECT b.book_id, b.title, b.author, COUNT(c.checkout_id) AS total_checkouts FROM books b JOIN checkouts c ON b.book_id = c.book_id GROUP BY b.book_id, b.title, b.author ORDER BY total_checkouts DESC LIMIT 5;
+- Results:
+ book_id                  title         author  total_checkouts
+     501        The Silver Kite  Amina Darwish               57
+     507  Fossils and Fireflies    Dalia Serry               55
+     513 Circuits for Beginners   Galal Mounir               46
+     519       Kites Over Cairo Jasmine Wahdan               38
+     525   Storms and Sailboats  Mahmoud Rafei               25
+
+4. Who are the most active readers?
+- Business Goal: Identify the top 10 most active members to reward them or invite them to special library community events.
+- SQL Query:
+  SELECT m.member_id, m.first_name, m.last_name, m.neighborhood, COUNT(c.checkout_id) AS total_checkouts FROM members m JOIN checkouts c ON m.member_id = c.member_id GROUP BY m.member_id ORDER BY total_checkouts DESC LIMIT 10;
+- Results:
+ member_id first_name last_name neighborhood  total_checkouts
+      1034        Aya     Wahba    Nasr City               25
+      1044     Sherif     Saleh   Heliopolis               21
+      1008       Ziad     Saleh        Maadi               19
+      1027    Mostafa     Fouad    Nasr City               18
+      1010       Nour     Nabil       Maadi                18
+      1065       Adam     Fahmy      Zamalek               17
+      1024    Youssef    Hegazy    Nasr City               17
+      1018      Ahmed    Shafik        Maadi               17
+      1047       Sara    Rashad   Heliopolis               16
+      1030       Reem     Osman    Nasr City               16
+
+5. What does a neighborhood's activity look like further back in time?
+- Business Goal: Analyze historical long-term checkout patterns in a specific neighborhood (e.g., Maadi) rather than just looking at recent activity.
+- SQL Query:
+  SELECT c.checkout_id, c.member_id, m.first_name, m.last_name, m.neighborhood, c.book_id, b.title, c.checkout_date FROM checkouts c JOIN members m ON c.member_id = m.member_id JOIN books b ON c.book_id = b.book_id WHERE m.neighborhood = 'Maadi' ORDER BY c.checkout_date DESC LIMIT 10 OFFSET 10;
+- Results:
+ checkout_id  member_id first_name last_name neighborhood  book_id                  title checkout_date
+        9103       1003     Bassel    Hegazy        Maadi      513 Circuits for Beginners    2025-09-04
+        9081       1017       Adam      Badr        Maadi      502         Desert Compass    2025-08-25
+        9001       1008       Ziad     Saleh        Maadi      501        The Silver Kite    2025-08-23
+        9050       1003     Bassel    Hegazy        Maadi      521  A Garden of Equations    2025-08-21
+        9085       1018      Ahmed    Shafik        Maadi      525   Storms and Sailboats    2025-08-19
+        9055       1015      Hamza     Sabry        Maadi      525   Storms and Sailboats    2025-08-08
+        9023       1018      Ahmed    Shafik        Maadi      503      The Lantern Maker    2025-08-04
+        9004       1013       Ziad     Fouad        Maadi      519       Kites Over Cairo    2025-07-27
+        9051       1003     Bassel    Hegazy        Maadi      513 Circuits for Beginners    2025-07-22
+        9010       1009     Hassan     Saleh        Maadi      513 Circuits for Beginners    2025-07-22
+
+======================================================================
+PART 2: REFLECTION (WEB PAGE VS. DATABASE)
+======================================================================
+Relational databases (like SQLite) are specifically designed for software systems with structured schemas, explicit foreign keys, and strict data integrity guarantees, making querying safe and predictable. In contrast, web pages (such as the Reading Kickoff HTML signup page) are built primarily for human visual consumption rather than automated program ingestion, requiring text parsing and manual structuring to handle formatting variations.
+
+Why this distinction mattered for the project:
+The summer reading kickoff checkouts occurred outside the standard library system without membership cards; therefore, ignoring these structural differences would have caused all summer event records to be omitted, critically compromising the accuracy of the coordinator's end-of-summer report.
